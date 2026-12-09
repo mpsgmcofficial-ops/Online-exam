@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Batch B First Terminal Surgery Exam MPSGMC Jamnagar</title>
+  <title>Batch D First Terminal Surgery Exam MPSGMC Jamnagar</title>
   <style>
     * {
       box-sizing: border-box;
@@ -213,7 +213,77 @@
       text-align: center;
       padding: 25px;
     }
+
+    /* એડમિન હાજરી નંબર-પેડ મોડલ */
+    .admin-card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 20px;
+      max-width: 420px;
+      width: 100%;
+      max-height: 92vh;
+      overflow-y: auto;
+      text-align: center;
+    }
+    .numpad-display {
+      background: #0f172a;
+      color: #38bdf8;
+      font-size: 1.6rem;
+      font-weight: 700;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #475569;
+      margin-bottom: 10px;
+      min-height: 50px;
+      letter-spacing: 2px;
+    }
+    .numpad-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .numpad-btn {
+      background: #334155;
+      color: white;
+      border: none;
+      padding: 14px 0;
+      font-size: 1.25rem;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .numpad-btn:active { background: #475569; }
+    .numpad-btn.add-btn { background: #16a34a; }
+    .numpad-btn.del-btn { background: #dc2626; }
+    .roll-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      max-height: 120px;
+      overflow-y: auto;
+      background: #0f172a;
+      padding: 10px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      justify-content: flex-start;
+    }
+    .roll-chip {
+      background: #2563eb;
+      color: white;
+      padding: 4px 10px;
+      border-radius: 16px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+    .roll-chip span { color: #fca5a5; font-weight: bold; }
   </style>
+
 </head>
 <body oncontextmenu="return false;" ondragstart="return false;">
 
@@ -228,10 +298,58 @@
     <button type="button" class="btn" style="max-width: 180px; margin-top: 15px; background: #ef4444;" onclick="closeImageZoom()">બંધ કરો (Close)</button>
   </div>
 
+
+  <!-- ૦. એડમિન હાજરી નંબર-પેડ મોડલ -->
+  <div id="admin-modal" class="overlay" style="display: none; background: rgba(15, 23, 42, 0.98);">
+    <div class="admin-card">
+      <h3 style="color: #38bdf8; margin: 0 0 6px 0;">📋 એડમિન હાજરી (Allowed Roll Numbers)</h3>
+      <p style="font-size: 0.85rem; color: #94a3b8; margin: 0 0 12px 0;">પરીક્ષામાં હાજર વિદ્યાર્થીઓના રોલ નંબર એડ કરો</p>
+
+      <div id="admin-pin-step">
+        <input type="password" id="admin-pin-input" placeholder="એડમિન / સુપરવાઇઝર PIN" style="width: 100%; padding: 12px; font-size: 1.1rem; border-radius: 6px; border: none; text-align: center; margin-bottom: 10px; user-select: text; -webkit-user-select: text;">
+        <button type="button" class="btn" onclick="verifyAdminPin()" style="background: #2563eb;">લૉગિન કરો</button>
+        <button type="button" class="btn" onclick="closeAdminModal()" style="background: #475569; margin-top: 8px;">પાછા જાઓ</button>
+      </div>
+
+      <div id="admin-pad-step" style="display: none;">
+        <div class="numpad-display" id="numpad-display">_</div>
+        <div class="numpad-grid">
+          <button type="button" class="numpad-btn" onclick="padPress('1')">1</button>
+          <button type="button" class="numpad-btn" onclick="padPress('2')">2</button>
+          <button type="button" class="numpad-btn" onclick="padPress('3')">3</button>
+          <button type="button" class="numpad-btn" onclick="padPress('4')">4</button>
+          <button type="button" class="numpad-btn" onclick="padPress('5')">5</button>
+          <button type="button" class="numpad-btn" onclick="padPress('6')">6</button>
+          <button type="button" class="numpad-btn" onclick="padPress('7')">7</button>
+          <button type="button" class="numpad-btn" onclick="padPress('8')">8</button>
+          <button type="button" class="numpad-btn" onclick="padPress('9')">9</button>
+          <button type="button" class="numpad-btn del-btn" onclick="padBackspace()">⌫</button>
+          <button type="button" class="numpad-btn" onclick="padPress('0')">0</button>
+          <button type="button" class="numpad-btn add-btn" onclick="padAddRoll()">+ ઉમેરો</button>
+        </div>
+
+        <div style="display: flex; gap: 6px; margin-bottom: 10px;">
+          <input type="text" id="bulk-roll-input" placeholder="રેન્જ/ગ્રુપ: દા.ત. 101-120 અથવા 5,8,12" style="flex: 1; padding: 8px; border-radius: 6px; border: 1px solid #475569; background: #0f172a; color: white; font-size: 0.85rem; user-select: text; -webkit-user-select: text;">
+          <button type="button" class="btn" onclick="addBulkRolls()" style="width: auto; padding: 8px 12px; font-size: 0.85rem; background: #0284c7;">એડ</button>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 0.85rem;">
+          <span style="color: #38bdf8; font-weight: 600;" id="allowed-count-label">કુલ હાજર: 0</span>
+          <button type="button" onclick="clearAllRolls()" style="background: none; border: none; color: #f87171; cursor: pointer; font-size: 0.8rem;">બધા કાઢો</button>
+        </div>
+
+        <div class="roll-chips" id="roll-chips-box"></div>
+
+        <button type="button" class="btn" id="save-rolls-btn" onclick="saveAllowedRollsToServer()" style="background: #16a34a;">✅ હાજરી સેવ કરો (Save to Server)</button>
+        <button type="button" class="btn" onclick="closeAdminModal()" style="background: #475569; margin-top: 8px;">બંધ કરો</button>
+      </div>
+    </div>
+  </div>
+
   <!-- ૧. QR કોડ વેરિફિકેશન અને વિગતો ભરવાનું મોડલ -->
   <div id="start-overlay" class="overlay">
     <div id="auth-box" style="max-width: 380px; width: 100%;">
-      <h2 id="status-title" style="color: #38bdf8; margin-bottom: 5px;">BATCH B FIRST TERMINAL SURGERY EXAM DEC 2026</h2>
+      <h2 id="status-title" style="color: #38bdf8; margin-bottom: 5px;">BATCH B FIRST TERMINAL SURGERY EXAM OCT 2026</h2>
       <p id="status-msg" style="color: #94a3b8; margin-bottom: 20px;">Please fill your details</p>
 
       <div class="form-group" style="text-align: left;">
@@ -242,7 +360,8 @@
         <label>Roll number:</label>
         <input type="text" id="stud-roll" placeholder="દા.ત. 101" required>
       </div>
-      <button class="btn" onclick="startExam()">પરીક્ષા શરૂ કરો (Full Screen)</button>
+            <button class="btn" onclick="startExam()">પરીક્ષા શરૂ કરો (Full Screen)</button>
+      <button type="button" class="btn" onclick="openAdminLogin()" style="margin-top: 10px; background: #334155; font-size: 0.9rem; padding: 9px;">🔐 એડમિન હાજરી (Admin Number Pad)</button>
       <p style="font-size: 0.8rem; color: #94a3b8; margin-top: 12px;">
         નોંધ: સ્ક્રીનશોટ, સ્ક્રીન મિરરિંગ કે અન્ય એપ ખોલવાથી પેપર ઓટોમેટિક લૉક થઈ જશે.
       </p>
@@ -1317,10 +1436,21 @@
     let initialScreenW = window.screen.width;
     let initialScreenH = window.screen.height;
 
-    // QR ટોકન ચકાસણી
+    let padBuffer = "";
+    let allowedRollsSet = new Set();
+
+    // QR ટોકન ચકાસણી (અથવા ?admin=1 હોય તો એડમિન પેનલ)
     function verifyQRToken() {
       const urlParams = new URLSearchParams(window.location.search);
       const token = urlParams.get('token');
+      const isAdmin = urlParams.get('admin') === '1';
+
+      if (isAdmin) {
+        document.getElementById("auth-box").style.display = "none";
+        document.getElementById("error-box").style.display = "none";
+        openAdminLogin();
+        return;
+      }
 
       if (token === SECRET_QR_TOKEN) {
         document.getElementById("auth-box").style.display = "block";
@@ -1329,6 +1459,129 @@
         document.getElementById("auth-box").style.display = "none";
         document.getElementById("error-box").style.display = "block";
       }
+    }
+
+    function openAdminLogin() {
+      document.getElementById("admin-pin-input").value = "";
+      document.getElementById("admin-pin-step").style.display = "block";
+      document.getElementById("admin-pad-step").style.display = "none";
+      document.getElementById("admin-modal").style.display = "flex";
+    }
+
+    function closeAdminModal() {
+      document.getElementById("admin-modal").style.display = "none";
+    }
+
+    async function verifyAdminPin() {
+      if (document.getElementById("admin-pin-input").value !== SUPERVISOR_PIN) {
+        alert("ખોટો એડમિન / સુપરવાઇઝર PIN!");
+        return;
+      }
+      document.getElementById("admin-pin-step").style.display = "none";
+      document.getElementById("admin-pad-step").style.display = "block";
+      await loadAllowedRollsFromServer();
+    }
+
+    function padPress(digit) {
+      if (padBuffer.length >= 8) return;
+      padBuffer += digit;
+      document.getElementById("numpad-display").innerText = padBuffer || "_";
+    }
+
+    function padBackspace() {
+      padBuffer = padBuffer.slice(0, -1);
+      document.getElementById("numpad-display").innerText = padBuffer || "_";
+    }
+
+    function padAddRoll() {
+      const r = padBuffer.trim();
+      if (!r) return;
+      allowedRollsSet.add(r);
+      padBuffer = "";
+      document.getElementById("numpad-display").innerText = "_";
+      renderRollChips();
+    }
+
+    function addBulkRolls() {
+      const val = document.getElementById("bulk-roll-input").value.trim();
+      if (!val) return;
+      val.split(",").forEach(part => {
+        part = part.trim();
+        if (part.includes("-")) {
+          const [s, e] = part.split("-").map(x => parseInt(x.trim(), 10));
+          if (!isNaN(s) && !isNaN(e) && e >= s && (e - s) <= 500) {
+            for (let i = s; i <= e; i++) allowedRollsSet.add(String(i));
+          }
+        } else if (part) {
+          allowedRollsSet.add(part);
+        }
+      });
+      document.getElementById("bulk-roll-input").value = "";
+      renderRollChips();
+    }
+
+    function removeRoll(r) {
+      allowedRollsSet.delete(r);
+      renderRollChips();
+    }
+
+    function clearAllRolls() {
+      if (confirm("બધા રોલ નંબર લિસ્ટમાંથી કાઢી નાખવા છે?")) {
+        allowedRollsSet.clear();
+        renderRollChips();
+      }
+    }
+
+    function renderRollChips() {
+      const box = document.getElementById("roll-chips-box");
+      const sorted = Array.from(allowedRollsSet).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+      document.getElementById("allowed-count-label").innerText = `કુલ હાજર: ${sorted.length}`;
+      if (sorted.length === 0) {
+        box.innerHTML = `<span style="color:#64748b; font-size:0.85rem;">કોઈ રોલ નંબર એડ કરેલ નથી</span>`;
+        return;
+      }
+      box.innerHTML = sorted.map(r => `<div class="roll-chip" onclick="removeRoll('${r}')">${r} <span>×</span></div>`).join('');
+    }
+
+    async function loadAllowedRollsFromServer() {
+      try {
+        const res = await fetch(`${SCRIPT_URL}?action=get_allowed_rolls&_t=${Date.now()}`);
+        const data = await res.json();
+        if (Array.isArray(data.rolls)) {
+          allowedRollsSet = new Set(data.rolls.map(String));
+          renderRollChips();
+          return;
+        }
+      } catch (e) {}
+      const local = localStorage.getItem("surgery_allowed_rolls");
+      if (local) allowedRollsSet = new Set(JSON.parse(local));
+      renderRollChips();
+    }
+
+    async function saveAllowedRollsToServer() {
+      const btn = document.getElementById("save-rolls-btn");
+      btn.disabled = true;
+      btn.innerText = "સેવ થઈ રહ્યું છે...";
+      const rollsArr = Array.from(allowedRollsSet);
+      localStorage.setItem("surgery_allowed_rolls", JSON.stringify(rollsArr));
+
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "save_attendance", pin: SUPERVISOR_PIN, rolls: rollsArr })
+        });
+        const data = await res.json();
+        if (data.status === "ok") {
+          alert(`✅ ${rollsArr.length} વિદ્યાર્થીઓના રોલ નંબર સર્વર પર સેવ થઈ ગયા!`);
+        } else {
+          alert("⚠️ સર્વર એરર: " + (data.message || "Unknown"));
+        }
+      } catch (e) {
+        alert("⚠️ નેટવર્ક એરર! કૃપા કરીને ઇન્ટરનેટ અને Code.gs ડિપ્લોયમેન્ટ ચકાસો.");
+      }
+      btn.disabled = false;
+      btn.innerText = "✅ હાજરી સેવ કરો (Save to Server)";
     }
 
     // પ્રશ્નો શફલિંગ
@@ -1392,14 +1645,38 @@
       grid.innerHTML = Array(12).fill(`<div class="watermark-item">${label}</div>`).join('');
     }
 
-    // પરીક્ષા શરૂ
-    function startExam() {
+    // પરીક્ષા શરૂ (રોલ નંબર એડમિન હાજરી લિસ્ટમાં છે કે નહીં તે ચકાસીને)
+    async function startExam() {
       const name = document.getElementById("stud-name").value.trim();
       const roll = document.getElementById("stud-roll").value.trim();
       if (!name || !roll) {
         alert("કૃપા કરીને નામ અને રોલ નંબર બંને લખો!");
         return;
       }
+
+      const startBtn = document.querySelector("#auth-box .btn");
+      const origBtnText = startBtn.innerText;
+      startBtn.disabled = true;
+      startBtn.innerText = "રોલ નંબર ચકાસાઈ રહ્યો છે...";
+
+      try {
+        const res = await fetch(`${SCRIPT_URL}?action=check_roll&rollNo=${encodeURIComponent(roll)}&_t=${Date.now()}`);
+        const checkData = await res.json();
+        if (checkData.allowed === false) {
+          alert("🚫 પ્રવેશ નકાર્યો! તમારો રોલ નંબર (" + roll + ") એડમિન દ્વારા હાજરીમાં નોંધાયેલ નથી. કૃપા કરીને સુપરવાઇઝરનો સંપર્ક કરો.");
+          startBtn.disabled = false;
+          startBtn.innerText = origBtnText;
+          return;
+        }
+      } catch (e) {
+        alert("⚠️ સર્વર સાથે કનેક્શન થઈ શક્યું નથી. ફરી પ્રયાસ કરો.");
+        startBtn.disabled = false;
+        startBtn.innerText = origBtnText;
+        return;
+      }
+
+      startBtn.disabled = false;
+      startBtn.innerText = origBtnText;
 
       // શરૂઆતમાં જ સ્ક્રીન મિરરિંગ / એક્સટેન્ડેડ ડિસ્પ્લે ચેક
       if (window.screen.isExtended) {
